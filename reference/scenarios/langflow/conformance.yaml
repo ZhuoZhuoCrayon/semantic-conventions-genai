@@ -1,0 +1,49 @@
+runner: genai-conformance
+instrumented_library: langflow
+instrumentation_library: reference
+
+server:
+  run: genai-mock-server --host 127.0.0.1 --port ${PORT}
+
+env:
+  LANGFLOW_DO_NOT_TRACK: "true"
+  LITELLM_LOCAL_MODEL_COST_MAP: "true"
+
+scenarios:
+  reference:
+    run: uv run --frozen --python 3.12 --project . python scenario.py
+    spans:
+      - match:
+          type: gen_ai.invoke_agent.internal
+          kind: internal
+          attributes:
+            gen_ai.operation.name: invoke_workflow
+        expect:
+          count: 3
+          instrumentation_scope:
+            name: gen_ai.reference
+          attributes:
+            gen_ai.agent.invocation.root: true
+      - match:
+          type: gen_ai.invoke_agent.internal
+          attributes:
+            gen_ai.conversation.id: run-session
+        expect:
+          count: 1
+          attributes:
+            gen_ai.agent.invocation.input_channel: api
+      - match:
+          type: gen_ai.invoke_agent.internal
+          attributes:
+            gen_ai.agent.invocation.input_channel: webhook
+        expect:
+          count: 1
+      - match:
+          type: gen_ai.invoke_agent.internal
+          attributes:
+            gen_ai.conversation.id: local-session
+        expect:
+          count: 1
+          attributes:
+            gen_ai.agent.invocation.input_channel:
+              present: false

@@ -1,0 +1,15 @@
+{
+  "spans": {
+    "gen_ai.invoke_agent.internal": [
+      "gen_ai.agent.invocation.input_channel",
+      "gen_ai.agent.invocation.root",
+      "gen_ai.agent.name",
+      "gen_ai.conversation.id",
+      "gen_ai.operation.name"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {},
+  "findings": []
+}
